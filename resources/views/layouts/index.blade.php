@@ -3,6 +3,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="manifest" href="{{ url('manifest.json') }}">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     @if(isset(Auth::user()->api_token))
         <meta name="api_token" content="{{ Auth::user()->api_token }}">

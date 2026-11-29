@@ -189,6 +189,13 @@ See [Updating](#updating). Never use `migrate:fresh`, `migrate:reset`, or `migra
 * On a new, empty database only, run `php artisan migrate --seed`
 * Run `php artisan serve`
 
+### Installing on Android
+
+Open your My Idlers instance over HTTPS in Chrome. Tap the three-dot menu,
+choose **Add to Home screen**, then tap **Install**. Open the My Idlers icon to
+use the dashboard in its own window. Sign in with your existing account when
+prompted. The installed app requires a connection to your My Idlers instance.
+
 ## Updating
 
 The upgrade command is for existing local MySQL or MariaDB installations. It does not install operating-system packages, deploy source code, modify `.env`, restore databases, or turn the site back on. Test the entire upgrade and restore process on a separate copy first. MySQL DDL can commit partially, so a migration failure requires inspection and may require restoring a backup; no command can guarantee zero data loss.
