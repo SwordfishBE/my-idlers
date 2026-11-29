@@ -82,7 +82,8 @@
                             '<span class="badge" style="background:' + (typeColors[item.type] || '#206bc4') + ';color:#fff;margin-left:6px;font-size:11px">' + escapeHtml(item.type) + '</span>' +
                             '<hr style="margin:6px 0">' +
                             '<div><i class="fas fa-map-marker-alt"></i> ' + escapeHtml(item.location) + '</div>' +
-                            (item.ip ? '<div><i class="fas fa-network-wired"></i> ' + escapeHtml(item.ip) + '</div>' : '') +
+                            (item.ipv4 || []).map(ip => '<div>IPv4: ' + escapeHtml(ip) + '</div>').join('') +
+                            (item.ipv6 || []).map(ip => '<div>IPv6: ' + escapeHtml(ip) + '</div>').join('') +
                             (item.city ? '<div><i class="fas fa-city"></i> ' + escapeHtml(item.city) + '</div>' : '') +
                             (item.country ? '<div><i class="fas fa-flag"></i> ' + escapeHtml(item.country) + '</div>' : '') +
                             '</div>';

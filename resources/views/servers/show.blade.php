@@ -118,11 +118,26 @@
                                     <span class="detail-value">{{ $server_data->bandwidth }} GB</span>
                                 </div>
                             </div>
+                            @foreach(['CPU model' => $server_data->cpu_model, 'Network type' => $server_data->network_type, 'Link speed' => $server_data->link_speed, 'Transferable' => $server_data->transferable ? 'Yes' : 'No'] as $label => $value)
+                            <div class="col-6"><div class="detail-item"><span class="detail-label">{{ $label }}</span><span class="detail-value">{{ $value ?: '—' }}</span></div></div>
+                            @endforeach
+                            @if($server_data->additional_disks)
+                            <div class="col-12"><div class="detail-item"><span class="detail-label">Additional disks</span><span class="detail-value" style="white-space: pre-line">{{ $server_data->additional_disks }}</span></div></div>
+                            @endif
                             @foreach($server_data->ips as $ip)
                             <div class="col-6">
                                 <div class="detail-item">
                                     <span class="detail-label">{{ $ip['is_ipv4'] ? 'IPv4' : 'IPv6' }}</span>
-                                    <span class="detail-value"><code>{{ $ip['address'] }}</code></span>
+                                    @php
+                                        $ipInfo = collect([
+                                            'Country' => $ip->country, 'Region' => $ip->region,
+                                            'City' => $ip->city, 'Organisation' => $ip->org,
+                                            'ISP' => $ip->isp, 'ASN' => $ip->asn,
+                                            'Time zone' => $ip->timezone_gmt,
+                                        ])->filter(fn ($value) => $value !== null && $value !== '')
+                                          ->map(fn ($value, $label) => $label.': '.$value)->implode("\n");
+                                    @endphp
+                                    <span class="detail-value"><code tabindex="0" title="{{ $ipInfo ?: 'No IP information available' }}">{{ $ip['address'] }}</code></span>
                                 </div>
                             </div>
                             @endforeach

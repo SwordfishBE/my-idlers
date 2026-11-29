@@ -78,7 +78,7 @@
                         @foreach($server_data->ips as $ip)
                         <div class="col-12 col-md-6 col-lg-3">
                             <label class="form-label">IP {{ $loop->iteration }}</label>
-                            <input type="text" class="form-control" name="ip{{ $loop->iteration }}" value="{{ $ip['address'] }}" maxlength="255">
+                            <input type="text" class="form-control" name="ips[{{ $ip['id'] }}]" value="{{ old('ips.'.$ip['id'], $ip['address']) }}" maxlength="45">
                         </div>
                         @endforeach
                     </div>
@@ -132,6 +132,7 @@
                 </div>
             </div>
 
+            <x-server-extra-fields :server="$server_data" />
             <!-- Billing -->
             <div class="card content-card mb-4">
                 <div class="card-header card-section-header">

@@ -62,6 +62,21 @@ class YabsAuthenticationTest extends TestCase
         $this->assertDatabaseCount('yabs', 0);
     }
 
+    public function test_ping_rejects_invalid_and_unregistered_hosts(): void
+    {
+        $this->withToken($this->user->api_token)->getJson('/api/online/-invalid')->assertStatus(422);
+        $this->withToken($this->user->api_token)->getJson('/api/online/unknown.example')->assertNotFound();
+    }
+
+    public function test_server_extra_details_are_displayed(): void
+    {
+        $this->server->update(['cpu_model' => 'Example CPU', 'network_type' => 'Shared',
+            'link_speed' => '1 Gbit/s', 'transferable' => true, 'additional_disks' => "100 GB SSD\n2 TB HDD"]);
+        $this->actingAs($this->user)->get(route('servers.show', $this->server))
+            ->assertOk()->assertSee('Example CPU')->assertSee('1 Gbit/s')
+            ->assertSee('100 GB SSD')->assertSee('2 TB HDD')->assertSee('Transferable');
+    }
+
     public function test_legacy_route_remains_compatible_and_can_be_disabled(): void
     {
         $this->postJson('/api/yabs/testsvr1/'.$this->user->api_token, $this->payload())

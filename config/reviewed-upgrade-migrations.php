@@ -42,4 +42,5 @@ return [
     '2026_04_09_010000_add_coordinates_to_locations_table' => '2b8eab94d8d2bd2d50c2b89ddd757c434e127deab23018c21576709101386ebe',
     '2026_11_12_000000_add_expiry_reminders' => 'dcd71697a2f259dc591b06ff4d8085f1938f4f24be5fffaad6964a8a8ea480c1',
     '2026_11_25_000000_add_navigation_visibility' => '00f8e082a3249ac20da589d529b488380ac1b816068722f8743d0bdebfa529b1',
+    '2026_11_29_000000_add_server_details' => '98f99e8d9a01431248f1a77199d97ee48c8aed5b4bef87c041225048911c580c',
 ];

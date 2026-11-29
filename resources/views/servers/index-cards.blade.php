@@ -44,6 +44,7 @@
                                             </div>
                                             <div class="server-title">
                                                 <h5 class="server-hostname">{{ $server->hostname }}</h5>
+                                                <span class="server-location">Transferable: {{ $server->transferable ? 'Yes' : 'No' }}</span>
                                                 <span class="server-location">
                                                     <i class="fas fa-map-marker-alt"></i> {{ $server->location->name }}
                                                 </span>
@@ -159,6 +160,7 @@
                                             </div>
                                             <div class="server-title">
                                                 <h5 class="server-hostname">{{ $server->hostname }}</h5>
+                                                <span class="server-location">Transferable: {{ $server->transferable ? 'Yes' : 'No' }}</span>
                                                 <span class="server-location">
                                                     <i class="fas fa-map-marker-alt"></i> {{ $server->location->name }}
                                                 </span>
@@ -268,10 +270,13 @@
                                 .get('/api/online/' + hostname, {
                                     headers: {'Authorization': 'Bearer ' + document.querySelector('meta[name="api_token"]').getAttribute('content')}
                                 })
-                                .then(response => (this.status = response.data.is_online))
-                                .finally(() => {
+                                .then(response => {
                                     icon.classList.remove('text-success', 'text-danger');
-                                    icon.classList.add(this.status ? 'text-success' : 'text-danger');
+                                    icon.classList.add(response.data.is_online ? 'text-success' : 'text-danger');
+                                    el.title = response.data.is_online ? 'Ping answered' : 'No ping reply';
+                                }).catch(() => {
+                                    icon.classList.remove('text-success', 'text-danger');
+                                    el.title = 'Ping check failed';
                                 });
                         }
                     },

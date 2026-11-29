@@ -16,7 +16,7 @@ class MapController extends Controller
     {
         $cachedData = Cache::get('map_data');
 
-        if ($cachedData !== null) {
+        if ($cachedData !== null && collect($cachedData)->every(fn ($item) => isset($item['ipv4'], $item['ipv6']))) {
             return response()->json($cachedData);
         }
 
@@ -24,15 +24,19 @@ class MapController extends Controller
             ->select('service_id', DB::raw('MIN(address) as address'))
             ->groupBy('service_id');
 
+        $addresses = DB::table('ips')->select('service_id', 'address', 'is_ipv4')->orderBy('address')->get()->groupBy('service_id');
         $data = $this->serverRows($primaryIps)
             ->concat($this->sharedRows($primaryIps))
             ->concat($this->resellerRows($primaryIps))
             ->concat($this->seedboxRows($primaryIps))
-            ->map(function ($service) {
+            ->map(function ($service) use ($addresses) {
+                $serviceIps = $addresses->get($service->service_id, collect());
                 return [
                     'lat' => (float) $service->latitude,
                     'lng' => (float) $service->longitude,
                     'ip' => $service->ip,
+                    'ipv4' => $serviceIps->where('is_ipv4', 1)->pluck('address')->values()->all(),
+                    'ipv6' => $serviceIps->where('is_ipv4', 0)->pluck('address')->values()->all(),
                     'location' => $service->location,
                     'city' => $service->city,
                     'country' => $service->country,

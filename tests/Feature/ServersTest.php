@@ -64,6 +64,28 @@ class ServersTest extends TestCase
         $response->assertRedirect(route('login'));
     }
 
+    public function test_updating_server_preserves_ip_metadata_and_shows_it_on_details(): void
+    {
+        $server = $this->createServerWithPricing('testsvr1', 'test-server.example.com');
+        $ip = \App\Models\IPs::insertIP($server->id, '192.0.2.10');
+        $ip->update(['country' => 'Belgium', 'isp' => 'Example ISP', 'asn' => 'AS123']);
+        $this->actingAs($this->user)->get(route('servers.show', $server))
+            ->assertOk()->assertSee('Example ISP')->assertSee('AS123');
+        $payload = [
+            'hostname' => $server->hostname, 'server_type' => 1, 'os_id' => $this->os->id,
+            'provider_id' => $this->provider->id, 'location_id' => $this->location->id,
+            'ram' => 2048, 'ram_type' => 'MB', 'disk' => 50, 'disk_type' => 'GB',
+            'cpu' => 2, 'bandwidth' => 1000, 'ssh_port' => 22, 'was_promo' => 0,
+            'currency' => 'USD', 'price' => 5, 'payment_term' => 1, 'next_due_date' => '2027-01-01',
+            'ips' => [$ip->id => $ip->address],
+        ];
+        $this->put(route('servers.update', $server), $payload)->assertRedirect(route('servers.index'));
+        $this->assertDatabaseHas('ips', ['id' => $ip->id, 'address' => $ip->address, 'country' => 'Belgium', 'isp' => 'Example ISP', 'asn' => 'AS123']);
+        unset($payload['ips']);
+        $this->put(route('servers.update', $server), $payload)->assertRedirect(route('servers.index'));
+        $this->assertDatabaseHas('ips', ['id' => $ip->id, 'isp' => 'Example ISP']);
+    }
+
     public function test_authenticated_user_can_view_servers_index()
     {
         $response = $this->actingAs($this->user)->get(route('servers.index'));

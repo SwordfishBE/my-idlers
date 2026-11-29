@@ -141,6 +141,7 @@
                 </div>
             </div>
 
+            <x-server-extra-fields />
             <!-- Billing -->
             <div class="card content-card mb-4">
                 <div class="card-header card-section-header">

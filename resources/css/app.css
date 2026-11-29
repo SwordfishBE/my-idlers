@@ -3,3 +3,6 @@
 /* Give the server inventory room on large displays without affecting other pages. */
 body .servers-layout { max-width: 1600px; }
 body .servers-layout > .container { max-width: none; }
+body .container { max-width: none; }
+body .content-card .table thead th, body .content-card .table tbody td { padding: .55rem .65rem; }
+body .detail-section { padding: .85rem; }

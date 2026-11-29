@@ -253,11 +253,27 @@ class ApiController extends Controller
 
     protected function checkHostIsUp(string $hostname)
     {//Check if host/ip is "up"
-        ($fp = @fsockopen($hostname, 80, $errCode, $errStr, 1)) ? $result = true : $result = false;
-        if ($fp) {
-            @fclose($fp);
+        if (! filter_var($hostname, FILTER_VALIDATE_IP)
+            && ! preg_match('/\A(?=.{1,253}\z)(?!-)[a-zA-Z0-9-]+(?:\.(?!-)[a-zA-Z0-9-]+)*\.?\z/', $hostname)) {
+            return response()->json(['error' => 'Invalid hostname'], 422);
         }
-        return response(array('is_online' => $result), 200);
+        if (! \App\Models\Server::where('hostname', $hostname)->exists()) {
+            return response()->json(['error' => 'Unknown server'], 404);
+        }
+        $command = PHP_OS_FAMILY === 'Windows'
+            ? ['ping', '-n', '1', '-w', '2000', $hostname]
+            : ['ping', '-n', '-c', '1', '-W', '2', '--', $hostname];
+        try {
+            $process = new \Symfony\Component\Process\Process($command);
+            $process->setTimeout(5);
+            $process->run();
+            if (! in_array($process->getExitCode(), [0, 1], true)) {
+                return response()->json(['error' => 'Ping failed'], 503);
+            }
+            return response()->json(['is_online' => $process->isSuccessful()]);
+        } catch (\Symfony\Component\Process\Exception\ExceptionInterface $exception) {
+            return response()->json(['error' => 'Ping unavailable'], 503);
+        }
     }
 
     protected function getIpForDomain(string $domainname, string $type)

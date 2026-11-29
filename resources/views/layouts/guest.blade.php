@@ -11,7 +11,7 @@
     <link rel="stylesheet" href="{{ asset('css/app.css') }}">
     <link rel="stylesheet" href="{{ asset('css/icons.css') }}">
 
-    @if(Session::get('dark_mode'))
+    @if(\App\Models\Settings::getSettings()->dark_mode)
         <link rel="stylesheet" href="{{ asset('css/dark.css') }}">
     @else
         <link rel="stylesheet" href="{{ asset('css/light.css') }}">

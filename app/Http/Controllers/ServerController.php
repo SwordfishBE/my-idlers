@@ -9,6 +9,8 @@ use App\Models\Server;
 use App\Models\Settings;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Session;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
 class ServerController extends Controller
@@ -43,6 +45,11 @@ class ServerController extends Controller
     public function store(Request $request)
     {
         $request->validate([
+            'network_type' => 'nullable|string|max:255',
+            'link_speed' => 'nullable|string|max:255',
+            'cpu_model' => 'nullable|string|max:255',
+            'transferable' => 'sometimes|boolean',
+            'additional_disks' => 'nullable|string|max:10000',
             'hostname' => 'required|min:5',
             'ip1' => 'sometimes|nullable|ip',
             'ip2' => 'sometimes|nullable|ip',
@@ -83,6 +90,11 @@ class ServerController extends Controller
         Server::create([
             'id' => $server_id,
             'hostname' => $request->hostname,
+            'network_type' => $request->network_type,
+            'link_speed' => $request->link_speed,
+            'cpu_model' => $request->cpu_model,
+            'transferable' => $request->boolean('transferable'),
+            'additional_disks' => $request->additional_disks,
             'server_type' => $request->server_type,
             'os_id' => $request->os_id,
             'ssh' => $request->ssh_port,
@@ -128,6 +140,13 @@ class ServerController extends Controller
     public function update(Request $request, Server $server)
     {
         $request->validate([
+            'ips' => 'sometimes|array',
+            'ips.*' => 'nullable|ip',
+            'network_type' => 'sometimes|nullable|string|max:255',
+            'link_speed' => 'sometimes|nullable|string|max:255',
+            'cpu_model' => 'sometimes|nullable|string|max:255',
+            'transferable' => 'sometimes|boolean',
+            'additional_disks' => 'sometimes|nullable|string|max:10000',
             'hostname' => 'required|min:5',
             'ip1' => 'sometimes|nullable|ip',
             'ip2' => 'sometimes|nullable|ip',
@@ -154,7 +173,13 @@ class ServerController extends Controller
 
         $is_active = (isset($request->is_active)) ? 1 : 0;
 
-        $server->update([
+        if ($request->has('ips')) {
+            $ids = array_keys($request->input('ips', []));
+            $owned = IPs::where('service_id', $server->id)->whereIn('id', $ids)->count();
+            abort_if($owned !== count($ids), 422, 'Unknown IP address');
+        }
+
+        $server->update(array_merge([
             'hostname' => $request->hostname,
             'server_type' => $request->server_type,
             'os_id' => $request->os_id,
@@ -175,7 +200,7 @@ class ServerController extends Controller
             'was_promo' => $request->was_promo,
             'active' => $is_active,
             'show_public' => (isset($request->show_public)) ? 1 : 0
-        ]);
+        ], $request->only(['network_type', 'link_speed', 'cpu_model', 'transferable', 'additional_disks'])));
 
         $pricing = new Pricing();
         $pricing->updatePricing($server->id, $request->currency, $request->price, $request->payment_term, $request->next_due_date, $is_active);
@@ -184,13 +209,25 @@ class ServerController extends Controller
 
         Labels::insertLabelsAssigned([$request->label1, $request->label2, $request->label3, $request->label4], $server->id);
 
-        IPs::deleteIPsAssignedTo($server->id);
-
-        for ($i = 1; $i <= 8; $i++) {//Max of 8 ips
-            $obj = 'ip' . $i;
-            if (isset($request->$obj) && !is_null($request->$obj)) {
-                IPs::insertIP($server->id, $request->$obj);
-            }
+        if ($request->has('ips')) {
+            DB::transaction(function () use ($server, $request) {
+                $existing = IPs::where('service_id', $server->id)->lockForUpdate()->get()->keyBy('id');
+                foreach ($request->input('ips', []) as $id => $address) {
+                    if (! $existing->has($id)) {
+                        abort(422, 'Unknown IP address');
+                    }
+                    $ip = $existing->get($id);
+                    if ($address === null || $address === '') {
+                        $ip->delete();
+                    } elseif ($address !== $ip->address) {
+                        // The former address's lookup data and ID belong to that address.
+                        $ip->delete();
+                        IPs::insertIP($server->id, $address);
+                    }
+                }
+            });
+            Cache::forget("ip_addresses.{$server->id}");
+            Cache::forget('map_data');
         }
 
         Server::serverRelatedCacheForget();
