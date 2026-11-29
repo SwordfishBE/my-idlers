@@ -44,7 +44,6 @@
                                             </div>
                                             <div class="server-title">
                                                 <h5 class="server-hostname">{{ $server->hostname }}</h5>
-                                                <span class="server-location">Transferable: {{ $server->transferable ? 'Yes' : 'No' }}</span>
                                                 <span class="server-location">
                                                     <i class="fas fa-map-marker-alt"></i> {{ $server->location->name }}
                                                 </span>
@@ -160,7 +159,6 @@
                                             </div>
                                             <div class="server-title">
                                                 <h5 class="server-hostname">{{ $server->hostname }}</h5>
-                                                <span class="server-location">Transferable: {{ $server->transferable ? 'Yes' : 'No' }}</span>
                                                 <span class="server-location">
                                                     <i class="fas fa-map-marker-alt"></i> {{ $server->location->name }}
                                                 </span>

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" data-theme="{{ [0 => 'light', 1 => 'dark', 2 => 'neutral-dark', 3 => 'modern-dark'][(int) \App\Models\Settings::getSettings()->dark_mode] ?? 'light' }}">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">

@@ -74,7 +74,7 @@ class YabsAuthenticationTest extends TestCase
             'link_speed' => '1 Gbit/s', 'transferable' => true, 'additional_disks' => "100 GB SSD\n2 TB HDD"]);
         $this->actingAs($this->user)->get(route('servers.show', $this->server))
             ->assertOk()->assertSee('Example CPU')->assertSee('1 Gbit/s')
-            ->assertSee('100 GB SSD')->assertSee('2 TB HDD')->assertSee('Transferable');
+            ->assertSee('100 GB SSD')->assertSee('2 TB HDD')->assertDontSee('Transferable')->assertDontSee('Network type');
     }
 
     public function test_legacy_route_remains_compatible_and_can_be_disabled(): void
@@ -120,7 +120,7 @@ class YabsAuthenticationTest extends TestCase
         $tokenPath = '/api/yabs/testsvr1/'.$this->user->api_token;
         $this->actingAs($this->user)->get('https://localhost'.$url)->assertOk()
             ->assertSee('https://raw.githubusercontent.com/masonr/yet-another-bench-script/master/yabs.sh')
-            ->assertSee('bash -s -- -6 -s')->assertSee($tokenPath);
+            ->assertSee('bash -s -- -6 -s')->assertSee($tokenPath)->assertSee('>Copy</button>', false);
         $this->get('http://localhost'.$url)->assertOk()->assertDontSee($tokenPath);
         config(['yabs.allow_legacy_url_tokens' => false]);
         $this->get('https://localhost'.$url)->assertOk()->assertDontSee($tokenPath);

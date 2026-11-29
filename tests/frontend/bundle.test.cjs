@@ -3,6 +3,24 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const { JSDOM, VirtualConsole } = require('jsdom');
 
+test('YABS copy button copies the displayed command and reports success', async () => {
+    const view = fs.readFileSync('resources/views/components/yabs-upload-instructions.blade.php', 'utf8');
+    const handler = view.match(/<button[^>]*onclick="([^"]+)"/)[1];
+    const dom = new JSDOM('<pre><code>bash yabs.sh -s example</code></pre><button>Copy</button>', {
+        runScripts: 'dangerously', url: 'https://example.test',
+    });
+    try {
+        let copied;
+        dom.window.navigator.clipboard = { writeText: async value => { copied = value; } };
+        const button = dom.window.document.querySelector('button');
+        button.setAttribute('onclick', handler);
+        button.click();
+        await new Promise(resolve => setTimeout(resolve, 0));
+        assert.equal(copied, 'bash yabs.sh -s example');
+        assert.equal(button.textContent, 'Copied');
+    } finally { dom.window.close(); }
+});
+
 test('delete confirmation and table search work with the production bundle', async () => {
     const errors = [];
     const console = new VirtualConsole();

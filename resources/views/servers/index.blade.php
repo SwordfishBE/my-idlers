@@ -48,7 +48,6 @@
                                     <th>Price</th>
                                     <th class="text-center">Due</th>
                                     <th class="text-center">Since</th>
-                                    <th class="text-center">Transferable</th>
                                     <th class="text-center">Actions</th>
                                 </tr>
                             </thead>
@@ -82,7 +81,6 @@
                                         {{ number_format(now()->diffInDays(Carbon\Carbon::parse($server->price->next_due_date), false), 0) }}d
                                     </td>
                                     <td class="text-center text-nowrap" data-order="{{ $server->owned_since ?? '' }}">{{ $server->owned_since }}</td>
-                                    <td class="text-center">{{ $server->transferable ? 'Yes' : 'No' }}</td>
                                     <td class="text-center text-nowrap">
                                         <div class="action-buttons">
                                             <a href="{{ route('servers.show', $server->id) }}" class="btn btn-sm btn-action" title="View">
@@ -105,7 +103,7 @@
                                 @endforeach
                             @else
                                 <tr>
-                                    <td colspan="13" class="text-center text-muted py-4">No active servers found</td>
+                                    <td colspan="12" class="text-center text-muted py-4">No active servers found</td>
                                 </tr>
                             @endif
                             </tbody>
@@ -128,7 +126,6 @@
                                     <th>Provider</th>
                                     <th>Price</th>
                                     <th class="text-center">Since</th>
-                                    <th class="text-center">Transferable</th>
                                     <th class="text-center">Actions</th>
                                 </tr>
                             </thead>
@@ -167,7 +164,6 @@
                                         <small class="text-muted">{{ \App\Process::paymentTermIntToString($server->price->term) }}</small>
                                     </td>
                                     <td class="text-center text-nowrap" data-order="{{ $server->owned_since ?? '' }}">{{ $server->owned_since }}</td>
-                                    <td class="text-center">{{ $server->transferable ? 'Yes' : 'No' }}</td>
                                     <td class="text-center text-nowrap">
                                         <div class="action-buttons">
                                             <a href="{{ route('servers.show', $server->id) }}" class="btn btn-sm btn-action" title="View">
@@ -190,7 +186,7 @@
                                 @endforeach
                             @else
                                 <tr>
-                                    <td colspan="12" class="text-center text-muted py-4">No inactive servers found</td>
+                                    <td colspan="11" class="text-center text-muted py-4">No inactive servers found</td>
                                 </tr>
                             @endif
                             </tbody>
@@ -256,7 +252,7 @@
 
         });
     </script>
-    <x-datatable-init selector="#servers-table" :non-orderable="[2, 12]" search-placeholder="Search servers..." empty-table="No servers found" :order="[]" :scroll-table="true" />
-    <x-datatable-init selector="#inactive-servers-table" :non-orderable="[2, 11]" search-placeholder="Search servers..." empty-table="No inactive servers found" :order="[]" :scroll-table="true" />
+    <x-datatable-init selector="#servers-table" :non-orderable="[2, 11]" search-placeholder="Search servers..." empty-table="No servers found" :order="[]" :scroll-table="true" />
+    <x-datatable-init selector="#inactive-servers-table" :non-orderable="[2, 10]" search-placeholder="Search servers..." empty-table="No inactive servers found" :order="[]" :scroll-table="true" />
     @endsection
 </x-app-layout>

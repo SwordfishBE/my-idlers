@@ -7,6 +7,7 @@
 @if($quickUpload)
 <p>Copy and run this command on the server you want to benchmark:</p>
 <pre class="yabs-command"><code>(set -o pipefail; curl --proto '=https' -fsSL https://raw.githubusercontent.com/masonr/yet-another-bench-script/master/yabs.sh | bash -s -- -6 -s '{{ route('api.store-yabs-legacy', ['server' => $serverId, 'key' => $token]) }}')</code></pre>
+<button type="button" class="btn btn-outline-secondary btn-sm" onclick="const button = this; if (!navigator.clipboard) { button.textContent = 'Copy unavailable'; return; } navigator.clipboard.writeText(button.previousElementSibling.textContent).then(() => button.textContent = 'Copied').catch(() => button.textContent = 'Copy failed');">Copy</button>
 <p class="text-muted small">The upload URL contains your token and may appear in shell history and access logs. Use the Bearer option below to keep the token out of the URL.</p>
 <details>
 <summary>Upload using a Bearer token</summary>
